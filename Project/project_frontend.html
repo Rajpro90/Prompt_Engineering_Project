@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate Monitor - Global Intelligence</title>
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="project_frontend_style.css">
+    <!-- Globe.gl & Three.js -->
+    <script src="https://unpkg.com/three"></script>
+    <script src="https://unpkg.com/globe.gl"></script>
+</head>
+
+<body>
+
+    <!-- 3D Globe Container (Background Layer) -->
+    <div id="globeViz"></div>
+
+    <!-- UI Overlay Layer -->
+    <div class="ui-layer">
+
+        <!-- Navigation Bar -->
+        <header class="glass-navbar">
+            <div class="nav-content">
+                <div class="logo">
+                    <span class="logo-icon">🌍</span>
+                    <span class="logo-text">Climate Monitor</span>
+                </div>
+
+                <nav class="center-nav">
+                    <a href="project_frontend.html" class="active">AQI Monitoring</a>
+                    <a href="project_env_prediction.html">Environmental Prediction</a>
+                    <a href="#">Global AQI Map</a>
+                    <a href="#">Analytics</a>
+                </nav>
+
+                <div class="nav-actions">
+                    <a href="#" class="nav-link">About</a>
+                    <a href="#" class="nav-link">Technology</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Layout (Two Columns) -->
+        <main class="dashboard-container">
+
+            <!-- Left Panel: Information & Statistics -->
+            <div class="left-panel">
+                <div class="page-title">
+                    <h1>Air Quality <span>Index</span></h1>
+                    <div class="datetime-loc">
+                        <span id="current-datetime">25/07/2025 10:11</span>
+                        <div class="location-label">
+                            <span class="loc-icon">📍</span> <span id="current-loc">Gandinagar, Gujarat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Statistics Card -->
+                <div class="stats-card glass-panel flex-col">
+                    <span class="card-subtitle">Main Statistics</span>
+                    <span class="card-title">AQI</span>
+                    <div class="huge-value" id="main-aqi">78</div>
+                    <div class="category-label" id="main-category" style="margin-bottom: 8px; font-weight: 600;">
+                        Moderate Air Quality</div>
+                    <div class="dominant-pollutant">
+                        Dominant Pollutant <strong id="main-pollutant">PM2.5</strong>
+                    </div>
+                </div>
+
+                <!-- Risk of Pollution Card -->
+                <div class="risk-card glass-panel primary-glow">
+                    <div class="risk-header">
+                        <span class="card-title">Risk of Pollution</span>
+                        <button class="btn-warning-small" onclick="openDetailsModal()">Details</button>
+                    </div>
+                    <span class="card-subtitle">Risk</span>
+                    <div class="huge-value" id="risk-value">35%</div>
+                    <p class="risk-desc" id="risk-desc">Moderate risk due to weather conditions</p>
+
+                    <!-- Decorative swoosh (CSS placeholder) -->
+                    <div class="deco-swoosh"></div>
+                </div>
+
+                <!-- Footer / Share -->
+                <div class="social-share">
+                    <span>Share</span>
+                    <div class="social-icons">
+                        <span class="icon fb">f</span>
+                        <span class="icon tw">t</span>
+                        <span class="icon wa">w</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Controls for Globe -->
+            <div class="right-panel">
+
+                <div class="globe-overlay-controls">
+                    <!-- Coordinate Display -->
+                    <div class="coordinates">
+                        <div>X: <span id="coord-x">5.404578</span></div>
+                        <div>Y: <span id="coord-y">-73.828177</span></div>
+                    </div>
+
+                    <!-- View Toggles -->
+                    <div class="view-toggles">
+                        <button class="toggle-btn active" id="btn-3d">3D GLOBE</button>
+                        <button class="toggle-btn" id="btn-map">IQ AIR MAP</button>
+                    </div>
+
+                    <!-- Zoom Controls -->
+                    <div class="zoom-controls">
+                        <span>Zoom</span>
+                        <button class="zoom-btn" id="zoom-in">+</button>
+                        <button class="zoom-btn" id="zoom-out">−</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Liquid Glass Details Modal -->
+    <div id="details-modal" class="glass-modal-overlay">
+        <div class="liquid-glass-panel">
+            <button class="modal-close" onclick="closeDetailsModal()">✕</button>
+            <div class="modal-header">
+                <h2>Air Quality Details</h2>
+                <div class="modal-meta">
+                    <span id="modal-loc">Ahmedabad, India</span>
+                    <span id="modal-time">13 March 2026 • 11:13 AM</span>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- Left Side: Analytics Data -->
+                <div class="modal-left">
+                    <div class="modal-aqi-card">
+                        <div class="modal-gauge-container">
+                            <div class="gauge-bg"></div>
+                            <div class="gauge-center"><span class="gauge-center-text">AQI</span></div>
+                            <div class="gauge-needle" id="modal-gauge-needle"></div>
+                        </div>
+                        <div class="modal-aqi-text">
+                            <h3 id="modal-aqi-val">137</h3>
+                            <p id="modal-aqi-status" class="status-warning">Unhealthy for Sensitive Groups</p>
+                        </div>
+                    </div>
+
+                    <div class="modal-pollutants-grid">
+                        <div class="m-pol-card">
+                            <span class="m-pol-name">PM2.5</span>
+                            <strong class="m-pol-val" id="m-pm25">54.3</strong>
+                            <div class="pol-indicator bg-red"></div>
+                        </div>
+                        <div class="m-pol-card">
+                            <span class="m-pol-name">PM10</span>
+                            <strong class="m-pol-val" id="m-pm10">102.1</strong>
+                            <div class="pol-indicator bg-orange"></div>
+                        </div>
+                        <div class="m-pol-card">
+                            <span class="m-pol-name">NO2</span>
+                            <strong class="m-pol-val" id="m-no2">22.4</strong>
+                            <div class="pol-indicator bg-green"></div>
+                        </div>
+                        <div class="m-pol-card">
+                            <span class="m-pol-name">CO</span>
+                            <strong class="m-pol-val" id="m-co">0.8</strong>
+                            <div class="pol-indicator bg-green"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-health-card glass-panel">
+                        <strong>🏥 Health Advice</strong>
+                        <p id="m-health">Sensitive groups should reduce outdoor activity and avoid prolonged exposure.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Charts -->
+                <div class="modal-right">
+                    <div class="m-chart-card">
+                        <h4>7-Day AQI Forecast</h4>
+                        <div class="m-canvas-wrap">
+                            <canvas id="modalTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="m-chart-card">
+                        <h4>Pollution Composition</h4>
+                        <div class="m-canvas-wrap">
+                            <canvas id="modalBreakdownChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-divider"></div>
+
+            <div class="modal-body">
+                <!-- Left Side: Weather & History -->
+                <div class="modal-left">
+                    <!-- Weather Impact Section -->
+                    <div class="m-extended-card glass-panel">
+                        <h4>🌤️ Weather Impact on AQI</h4>
+                        <div class="weather-grid">
+                            <div class="weather-item">
+                                <span class="w-label">Temperature</span>
+                                <span class="w-val">42°C</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="w-label">Humidity</span>
+                                <span class="w-val">28%</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="w-label">Wind Speed</span>
+                                <span class="w-val">8 km/h</span>
+                            </div>
+                            <div class="weather-item">
+                                <span class="w-label">Direction</span>
+                                <span class="w-val">NW</span>
+                            </div>
+                        </div>
+                        <p class="impact-desc">Low wind speed is contributing to pollution accumulation in the city.</p>
+                    </div>
+
+                    <!-- Historical Comparison Section -->
+                    <div class="m-extended-card glass-panel">
+                        <h4>📊 Historical AQI Comparison</h4>
+                        <div class="history-grid">
+                            <div class="hist-item">
+                                <span>Today AQI</span>
+                                <strong>137</strong>
+                            </div>
+                            <div class="hist-item">
+                                <span class="text-secondary">Yesterday</span>
+                                <strong class="text-secondary">120</strong>
+                            </div>
+                            <div class="hist-item">
+                                <span class="text-secondary">7-Day Avg</span>
+                                <strong class="text-secondary">128</strong>
+                            </div>
+                            <div class="hist-item">
+                                <span class="text-secondary">30-Day Avg</span>
+                                <strong class="text-secondary">115</strong>
+                            </div>
+                        </div>
+                        <div class="trend-indicator">
+                            Trend: <span class="trend-bad">Increasing ↑</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Sources & Legend -->
+                <div class="modal-right">
+                    <!-- Pollution Source Analysis -->
+                    <div class="m-extended-card glass-panel">
+                        <h4>🏭 Pollution Source Analysis</h4>
+                        <div class="source-list">
+                            <div class="source-item">
+                                <div class="source-header"><span>Traffic Emissions</span><span>45%</span></div>
+                                <div class="source-bar-bg">
+                                    <div class="source-bar-fill" style="width: 0%; background: var(--danger);"></div>
+                                </div>
+                            </div>
+                            <div class="source-item">
+                                <div class="source-header"><span>Industrial Emissions</span><span>30%</span></div>
+                                <div class="source-bar-bg">
+                                    <div class="source-bar-fill" style="width: 0%; background: var(--warning);"></div>
+                                </div>
+                            </div>
+                            <div class="source-item">
+                                <div class="source-header"><span>Construction Dust</span><span>15%</span></div>
+                                <div class="source-bar-bg">
+                                    <div class="source-bar-fill" style="width: 0%; background: var(--secondary);"></div>
+                                </div>
+                            </div>
+                            <div class="source-item">
+                                <div class="source-header"><span>Other Sources</span><span>10%</span></div>
+                                <div class="source-bar-bg">
+                                    <div class="source-bar-fill" style="width: 0%; background: var(--primary);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AQI Legend -->
+                    <div class="m-extended-card glass-panel aq-legend-card">
+                        <h4>📋 AQI Category Guide</h4>
+                        <ul class="aq-legend-list">
+                            <li><span class="legend-dot" style="background: var(--aqi-good);"></span> 0–50: Good</li>
+                            <li><span class="legend-dot" style="background: var(--aqi-mod);"></span> 51–100: Moderate
+                            </li>
+                            <li><span class="legend-dot" style="background: var(--aqi-unh);"></span> 101–150: Unhealthy
+                                for Sensitive Groups</li>
+                            <li><span class="legend-dot" style="background: var(--aqi-haz);"></span> 151–200: Unhealthy
+                            </li>
+                            <li><span class="legend-dot" style="background: var(--aqi-vhaz);"></span> 201–300: Very
+                                Unhealthy</li>
+                            <li><span class="legend-dot" style="background: #800000;"></span> 300+: Hazardous</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="project_script.js"></script>
+</body>
+
+</html>

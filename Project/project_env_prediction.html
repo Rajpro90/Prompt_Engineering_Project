@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environmental Prediction - Climate Monitor</title>
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="project_frontend_style.css">
+    <!-- Globe.gl & Three.js for Environmental Risk Map -->
+    <script src="https://unpkg.com/three"></script>
+    <script src="https://unpkg.com/globe.gl"></script>
+</head>
+<body class="env-page">
+    
+
+
+    <!-- UI Overlay Layer -->
+    <div class="ui-layer">
+        
+        <!-- Navigation Bar -->
+        <header class="glass-navbar">
+            <div class="nav-content">
+                <div class="logo">
+                    <span class="logo-icon">🌍</span> 
+                    <span class="logo-text">Climate Monitor</span>
+                </div>
+                
+                <nav class="center-nav">
+                    <a href="project_frontend.html">AQI Monitoring</a>
+                    <a href="project_env_prediction.html" class="active">Environmental Prediction</a>
+                    <a href="#">Global AQI Map</a>
+                    <a href="#">Analytics</a>
+                </nav>
+                
+                <div class="nav-actions">
+                    <a href="#" class="nav-link">About</a>
+                    <a href="#" class="nav-link">Technology</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Layout (Two Columns) -->
+        <main class="dashboard-container">
+            
+            <!-- Left Panel: Information & Predictions -->
+            <div class="left-panel custom-scrollbar">
+                <div class="page-title">
+                    <h1>Environmental Risk <span>Prediction</span></h1>
+                    <div class="datetime-loc">
+                        <span>AI-powered prediction of extreme environmental conditions.</span>
+                        <div class="location-label" style="margin-top: 8px;">
+                            <span class="loc-icon">📍</span> <span id="current-loc">Gandinagar, Gujarat</span>
+                            <span style="margin: 0 8px;">•</span> <span id="current-datetime">13 March 2026 • 11:41 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environmental Risk Overview -->
+                <div class="m-extended-card glass-panel padding-lg">
+                    <h4 class="env-section-title">Environmental Risk Overview</h4>
+                    
+                    <div class="progress-item">
+                        <div class="progress-lbl">
+                            <span>🔥 Heatwave Probability</span>
+                            <span>78%</span>
+                        </div>
+                        <div class="source-bar-bg"><div class="source-bar-fill risk-fill" style="width: 0%; background: linear-gradient(90deg, #F97316, #EF4444);" data-width="78%"></div></div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <div class="progress-lbl">
+                            <span>❄️ Coldwave Probability</span>
+                            <span>6%</span>
+                        </div>
+                        <div class="source-bar-bg"><div class="source-bar-fill risk-fill" style="width: 0%; background: linear-gradient(90deg, #3B82F6, #60A5FA);" data-width="6%"></div></div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-lbl">
+                            <span>⚠️ Extreme Temperature Risk</span>
+                            <span>65%</span>
+                        </div>
+                        <div class="source-bar-bg"><div class="source-bar-fill risk-fill" style="width: 0%; background: linear-gradient(90deg, #FACC15, #F59E0B);" data-width="65%"></div></div>
+                    </div>
+                </div>
+
+                <div class="env-two-col">
+                    <!-- Predicted Temperature -->
+                    <div class="m-extended-card glass-panel temp-card">
+                        <h4 class="env-section-title">Predicted Temperature</h4>
+                        <div class="huge-value glow-text-orange" id="pred-temp">42°C</div>
+                        
+                        <div class="mini-stats-grid">
+                            <div class="mini-stat"><span>Feels Like</span><strong>45°C</strong></div>
+                            <div class="mini-stat"><span>Humidity</span><strong>28%</strong></div>
+                            <div class="mini-stat"><span>Wind</span><strong>8 km/h</strong></div>
+                            <div class="mini-stat"><span>UV Index</span><strong style="color:var(--danger)">9 (High)</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Environmental Alerts -->
+                    <div class="m-extended-card glass-panel alert-card-severe">
+                        <h4 class="env-section-title">Environmental Alerts</h4>
+                        <div class="alert-box">
+                            <h5 style="color: var(--danger); margin: 0 0 8px 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                <span class="pulse-dot bg-red"></span> Heatwave Warning
+                            </h5>
+                            <ul class="alert-details-list">
+                                <li><span>Expected Temp:</span> 43°C</li>
+                                <li><span>Time Window:</span> 2PM – 5PM</li>
+                                <li><span>Risk Level:</span> <strong style="color: var(--danger);">High</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature Forecast Chart -->
+                <div class="m-extended-card glass-panel">
+                    <h4 class="env-section-title">7-Day Temperature Forecast</h4>
+                    <div class="m-canvas-wrap">
+                        <canvas id="envTempChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Climate Condition Indicators -->
+                <div class="m-extended-card glass-panel">
+                    <h4 class="env-section-title">Climate Condition Indicators</h4>
+                    <div class="climate-grid">
+                        <div class="climate-box"><span class="c-emoji">🌡️</span><span class="c-lbl">Temp</span><strong class="c-val glow-text-orange">42°C</strong></div>
+                        <div class="climate-box"><span class="c-emoji">💧</span><span class="c-lbl">Humidity</span><strong class="c-val">28%</strong></div>
+                        <div class="climate-box"><span class="c-emoji">💨</span><span class="c-lbl">Wind</span><strong class="c-val">8 km/h</strong></div>
+                        <div class="climate-box"><span class="c-emoji">☀️</span><span class="c-lbl">UV Index</span><strong class="c-val" style="color:var(--danger)">9 (High)</strong></div>
+                    </div>
+                </div>
+
+                <!-- Safety Recommendations -->
+                <div class="m-extended-card glass-panel advice-card border-orange">
+                    <h4 class="env-section-title">🛡️ Safety Recommendations</h4>
+                    <p style="margin: 0 0 12px 0; font-size: 0.9rem; color: var(--text-secondary);">During extreme heat conditions:</p>
+                    <ul class="safety-list">
+                        <li>Stay hydrated</li>
+                        <li>Avoid outdoor activity during peak hours</li>
+                        <li>Wear light clothing</li>
+                        <li>Monitor vulnerable populations</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Right Panel: Controls for Globe -->
+            <div class="right-panel">
+                <div id="envMapViz"></div>
+                <div class="heatmap-overlay"></div>
+
+                <div class="globe-overlay-controls">
+                    <!-- Coordinate Display -->
+                    <div class="coordinates">
+                        <div>LAT: <span id="env-lat">23.0225</span></div>
+                        <div>LNG: <span id="env-lng">72.5714</span></div>
+                    </div>
+
+                    <!-- Zoom Controls -->
+                    <div class="zoom-controls">
+                        <span>Zoom</span>
+                        <button class="zoom-btn" id="env-zoom-in">+</button>
+                        <button class="zoom-btn" id="env-zoom-out">−</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="project_env_script.js"></script>
+</body>
+</html>
